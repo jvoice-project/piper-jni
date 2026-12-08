@@ -82,6 +82,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop' # Forces exit on error
           .\scripts\build_win.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } # $ErrorActionPreference does not cover native exit codes
           if (!(Test-Path dist)) { mkdir dist }
           if (!(Test-Path dist\lib)) { mkdir dist\lib }
           move-item src\main\resources\native\${{ matrix.target }}\*.dll .\dist\lib\

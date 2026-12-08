@@ -19,8 +19,11 @@ cmake -S %SOURCE_DIR% ^
       -B %BUILD_DIR% ^
       -DCMAKE_INSTALL_PREFIX="%TARGET_DIR%" ^
       %2 %3 %4 %5 %6 %7 %8 %9
+if errorlevel 1 exit /b 1
 cmake --build %BUILD_DIR% --config Release -j %NUMBER_OF_PROCESSORS%
+if errorlevel 1 exit /b 1
 cmake --install %BUILD_DIR%
+if errorlevel 1 exit /b 1
 
 for /f "tokens=*" %%F in ('dir /b /s /a:L "%TARGET_DIR%\*.dll" 2^>nul') do (
     set "LINK=%%F"
