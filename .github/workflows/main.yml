@@ -68,11 +68,14 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir -p dist/lib
-          if [ "${{ matrix.arch }}" = "x86_64" ]; then
-            arch -x86_64 ./scripts/build_macos.sh x86_64
-          else
-            ./scripts/build_macos.sh ${{ matrix.arch }}
-          fi
+          # Apple clang targets x86_64 natively on the arm64 runner. Only espeak-ng's data compilation
+          # runs the just-built x86_64 espeak-ng tool, which uses Rosetta.
+          ./scripts/build_macos.sh ${{ matrix.arch }}
+          EXPECTED_ARCH=${{ matrix.arch == 'aarch64' && 'arm64' || matrix.arch }}
+          for LIB in src/main/resources/native/${{ matrix.target }}/*.dylib; do
+            echo "Architectures of $LIB: $(lipo -archs "$LIB") (expected: $EXPECTED_ARCH)"
+            [ "$(lipo -archs "$LIB")" = "$EXPECTED_ARCH" ]
+          done
           mv src/main/resources/native/${{ matrix.target }}/*.dylib dist/lib
           tar -cvf dist/piper-jni-libs.tar -C dist/lib .
       # --- Windows Build Logic ---
@@ -214,13 +217,8 @@ jobs:
           # Also explicitly set the native library path just in case.
           COMMON_OPTS="-B -DforkCount=0 -Ddebug.piper.jni=true"
 
-          # Specific check for macOS Intel on ARM runner
-          if [[ "${{ runner.os }}" == "macOS" && "${{ matrix.arch }}" == "x86_64" ]]; then
-            echo "Running tests via Rosetta for x86_64"
-            arch -x86_64 ./mvnw $COMMON_OPTS test
-          else
-            ./mvnw $COMMON_OPTS test
-          fi
+          # On macos-x86-64, the x64 JVM (checked above) runs under Rosetta and loads the x86_64 library
+          ./mvnw $COMMON_OPTS test
 
   deploy:
     name: Deploy to Maven Central
