@@ -61,3 +61,25 @@
    delete synth;
  }
  
+--- a/libpiper/include/piper.h
++++ b/libpiper/include/piper.h
+@@ -22,7 +22,7 @@
+ #include <stddef.h>
+ #endif
+ 
+-#if defined(WIN32) && (defined(__GNUC__) || defined(_MSC_VER))
++#if defined(WIN32) && (defined(__GNUC__) || defined(_MSC_VER)) && !defined(LIBPIPER_STATIC)
+ #if defined(BUILDING_LIBPIPER)
+ #define EXPORT_SYMBOL __declspec(dllexport)
+ #else
+--- a/libpiper/include/chinese_phonemizer.h
++++ b/libpiper/include/chinese_phonemizer.h
+@@ -9,7 +9,7 @@
+ #include <tuple>
+ #include <vector>
+ 
+-#if defined(_WIN32) || defined(_WIN64)
++#if (defined(_WIN32) || defined(_WIN64)) && !defined(LIBPIPER_STATIC)
+ #if defined(BUILDING_LIBPIPER)
+ #define CHINESE_PHONEMIZER_API __declspec(dllexport)
+ #else

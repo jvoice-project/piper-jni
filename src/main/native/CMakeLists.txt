@@ -64,10 +64,13 @@ ExternalProject_Add(espeak_ng_external
     GIT_REPOSITORY https://github.com/espeak-ng/espeak-ng.git
     GIT_TAG 212928b394a96e8fd2096616bfd54e17845c48f6  # 2025-Mar-22
     PREFIX ${ESPEAKNG_BUILD_DIR}
-    # Backport upstream fix for compilers without __has_include_next (MSVC >= 19.52 fails otherwise).
+    # espeak-ng.patch: backport of upstream fix for compilers without __has_include_next (MSVC >= 19.52).
+    # espeak-ng-static.patch: no dllexport on Windows when ESPEAK_NG_STATIC is defined, so piper-jni does not re-export espeak-ng.
     # Reset the patched files first so the step is idempotent when it re-runs.
-    PATCH_COMMAND ${GIT_EXECUTABLE} checkout -- src/include/compat
-        COMMAND ${GIT_EXECUTABLE} apply --ignore-whitespace ${CMAKE_CURRENT_SOURCE_DIR}/espeak-ng.patch
+    PATCH_COMMAND ${GIT_EXECUTABLE} checkout -- src/include
+        COMMAND ${GIT_EXECUTABLE} apply --ignore-whitespace
+            ${CMAKE_CURRENT_SOURCE_DIR}/espeak-ng.patch
+            ${CMAKE_CURRENT_SOURCE_DIR}/espeak-ng-static.patch
     CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${ESPEAKNG_INSTALL_DIR}
         -DBUILD_SHARED_LIBS:BOOL=OFF
@@ -82,8 +85,8 @@ ExternalProject_Add(espeak_ng_external
         -DEXTRA_ru:BOOL=ON
         ${ESPEAKNG_EXTRA_CMAKE_ARGS}
         # Need to explicitly add ucd include directory for CI
-        "-DCMAKE_C_FLAGS=-D_FILE_OFFSET_BITS=64 -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
-        "-DCMAKE_CXX_FLAGS=-D_FILE_OFFSET_BITS=64 -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
+        "-DCMAKE_C_FLAGS=-D_FILE_OFFSET_BITS=64 -DESPEAK_NG_STATIC -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
+        "-DCMAKE_CXX_FLAGS=-D_FILE_OFFSET_BITS=64 -DESPEAK_NG_STATIC -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
     BUILD_BYPRODUCTS
         ${ESPEAKNG_STATIC_LIB}
         ${UCD_STATIC_LIB}
@@ -180,7 +183,8 @@ add_dependencies(piper-jni espeak_ng_external)
 
 target_compile_definitions(piper-jni PUBLIC PIPER_VERSION=${piper_version})
 if(WIN32)
-    target_compile_definitions(piper-jni PUBLIC ESPEAK_NG_STATIC LIBESPEAK_NG_EXPORT)
+    # Static espeak-ng and libpiper: do not dllexport their APIs from piper-jni (see espeak-ng-static.patch and piper.patch)
+    target_compile_definitions(piper-jni PUBLIC ESPEAK_NG_STATIC LIBPIPER_STATIC)
 endif()
 
 target_include_directories(piper-jni PUBLIC
@@ -217,6 +221,14 @@ if(NOT WIN32 AND NOT APPLE)
         -static-libstdc++
         "-Wl,--exclude-libs,ALL"
         "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/piper-jni.version"
+    )
+elseif(APPLE)
+    # Export only the JNI entry points, like the version script on Linux
+    target_link_options(piper-jni PRIVATE
+        "-Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/piper-jni.exported_symbols"
+    )
+    set_property(TARGET piper-jni APPEND PROPERTY LINK_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/piper-jni.exported_symbols
     )
 endif()
 
