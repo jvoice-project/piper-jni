@@ -35,3 +35,6 @@ for /f "tokens=*" %%F in ('dir /b /s /a:L "%TARGET_DIR%\*.dll" 2^>nul') do (
         rd "!TARGET_PARENT!" 2>nul
     )
 )
+
+rem The loop above leaves errorlevel 1 when "dir" finds no symlinks, which is not an error.
+exit /b 0
