@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(ExternalProject)
+find_package(Git REQUIRED)
 include(GNUInstallDirs)
 
 set(PIPER_SUBMODULE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/piper")
@@ -54,6 +55,10 @@ ExternalProject_Add(espeak_ng_external
     GIT_REPOSITORY https://github.com/espeak-ng/espeak-ng.git
     GIT_TAG 212928b394a96e8fd2096616bfd54e17845c48f6  # 2025-Mar-22
     PREFIX ${ESPEAKNG_BUILD_DIR}
+    # Backport upstream fix for compilers without __has_include_next (MSVC >= 19.52 fails otherwise).
+    # Reset the patched files first so the step is idempotent when it re-runs.
+    PATCH_COMMAND ${GIT_EXECUTABLE} checkout -- src/include/compat
+        COMMAND ${GIT_EXECUTABLE} apply --ignore-whitespace ${CMAKE_CURRENT_SOURCE_DIR}/espeak-ng.patch
     CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${ESPEAKNG_INSTALL_DIR}
         -DBUILD_SHARED_LIBS:BOOL=OFF
