@@ -26,7 +26,7 @@ jobs:
             "include": [
               {"os": "ubuntu-24.04", "arch": "x86_64", "platform": "linux/amd64", "target": "linux-x86-64"},
               {"os": "ubuntu-24.04-arm", "arch": "aarch64", "platform": "linux/arm64", "target": "linux-aarch64"},
-              {"os": "macos-15", "arch": "x86_64", "target": "macos-x86-64"},
+              {"os": "macos-15", "arch": "x86_64", "java_arch": "x64", "target": "macos-x86-64"},
               {"os": "macos-15", "arch": "aarch64", "target": "macos-aarch64"},
               {"os": "windows-latest", "arch": "x86_64", "target": "windows-x86-64"}
             ]
@@ -181,6 +181,22 @@ jobs:
         with:
           distribution: ${{ env.JAVA_DISTRO }}
           java-version: ${{ env.JAVA_VERSION }}
+          # Empty means the runner's architecture; macos-x86-64 needs an x64 JDK to run under Rosetta
+          architecture: ${{ matrix.java_arch }}
+      - name: Verify JVM architecture
+        shell: bash
+        run: |
+          # Make sure tests load the native library for the target, not the runner's architecture
+          case "${{ matrix.arch }}" in
+            x86_64) expected="amd64|x86_64" ;;
+            *) expected="${{ matrix.arch }}" ;;
+          esac
+          actual=$(java -XshowSettings:properties -version 2>&1 | awk -F' = ' '/os\.arch/ {print $2}')
+          echo "JVM os.arch: $actual (expected: $expected)"
+          if ! [[ "$actual" =~ ^($expected)$ ]]; then
+            echo "::error::JVM architecture $actual does not match target ${{ matrix.target }}"
+            exit 1
+          fi
       - uses: actions/download-artifact@v8
         with:
           name: piper-jni-resources
