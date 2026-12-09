@@ -1,0 +1,30 @@
+Make the Windows export macros expand to nothing when ESPEAK_NG_STATIC is defined.
+Without this, a static espeak-ng build carries dllexport directives, so every DLL
+that links it statically re-exports the espeak-ng API.
+
+diff --git a/src/include/espeak-ng/espeak_ng.h b/src/include/espeak-ng/espeak_ng.h
+index 81988e4..4fd138d 100644
+--- a/src/include/espeak-ng/espeak_ng.h
++++ b/src/include/espeak-ng/espeak_ng.h
+@@ -26,7 +26,7 @@ extern "C"
+ {
+ #endif
+ 
+-#if defined(_WIN32) || defined(_WIN64)
++#if (defined(_WIN32) || defined(_WIN64)) && !defined(ESPEAK_NG_STATIC)
+ #ifdef LIBESPEAK_NG_EXPORT
+ #define ESPEAK_NG_API __declspec(dllexport)
+ #else
+diff --git a/src/include/espeak-ng/speak_lib.h b/src/include/espeak-ng/speak_lib.h
+index 9ec4caf..ceddaf9 100644
+--- a/src/include/espeak-ng/speak_lib.h
++++ b/src/include/espeak-ng/speak_lib.h
+@@ -28,7 +28,7 @@
+ #include <stdio.h>
+ #include <stddef.h>
+ 
+-#if defined(_WIN32) || defined(_WIN64)
++#if (defined(_WIN32) || defined(_WIN64)) && !defined(ESPEAK_NG_STATIC)
+ #ifdef LIBESPEAK_NG_EXPORT
+ #define ESPEAK_API __declspec(dllexport)
+ #else

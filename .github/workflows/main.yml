@@ -137,6 +137,12 @@ jobs:
           tar -xvf ./macos-aarch64/piper-jni-libs.tar -C ./src/main/resources/native/macos-aarch64/
           tar -xvf ./windows-x86-64/piper-jni-libs.tar -C ./src/main/resources/native/windows-x86-64/
           mv ./espeak-ng-data/*.zip ./src/main/resources/
+      - name: Check exported symbols
+        run: |
+          if ! command -v llvm-nm >/dev/null || ! command -v llvm-objdump >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm
+          fi
+          ./scripts/check_exported_symbols.sh src/main/resources/native
       - name: Bundle resources as tarball
         run: |
           mkdir -p dist
