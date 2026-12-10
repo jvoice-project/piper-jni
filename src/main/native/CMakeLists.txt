@@ -51,6 +51,15 @@ else()
     set(UCD_STATIC_LIB ${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external-build/src/ucd-tools/libucd.a)
 endif()
 
+# Build espeak-ng for the same macOS target as piper-jni, so that cross-compiling (e.g. x86_64 on arm64) works
+set(ESPEAKNG_EXTRA_CMAKE_ARGS)
+if(APPLE)
+    list(APPEND ESPEAKNG_EXTRA_CMAKE_ARGS
+        -DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES}
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}
+    )
+endif()
+
 ExternalProject_Add(espeak_ng_external
     GIT_REPOSITORY https://github.com/espeak-ng/espeak-ng.git
     GIT_TAG 212928b394a96e8fd2096616bfd54e17845c48f6  # 2025-Mar-22
@@ -71,6 +80,7 @@ ExternalProject_Add(espeak_ng_external
         -DUSE_SPEECHPLAYER:BOOL=OFF
         -DEXTRA_cmn:BOOL=ON
         -DEXTRA_ru:BOOL=ON
+        ${ESPEAKNG_EXTRA_CMAKE_ARGS}
         # Need to explicitly add ucd include directory for CI
         "-DCMAKE_C_FLAGS=-D_FILE_OFFSET_BITS=64 -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
         "-DCMAKE_CXX_FLAGS=-D_FILE_OFFSET_BITS=64 -I${ESPEAKNG_BUILD_DIR}/src/espeak_ng_external/src/ucd-tools/src/include"
@@ -87,10 +97,16 @@ if(WIN32)
     set(ONNXRUNTIME_PREFIX "onnxruntime-win-x64-${ONNXRUNTIME_VERSION}")
     set(ONNXRUNTIME_EXT "zip")
 elseif(APPLE)
-    if(CMAKE_SYSTEM_PROCESSOR STREQUAL x86_64)
+    # Use the target architecture, which differs from the host's when cross-compiling
+    if(CMAKE_OSX_ARCHITECTURES)
+        set(MACOS_TARGET_ARCH "${CMAKE_OSX_ARCHITECTURES}")
+    else()
+        set(MACOS_TARGET_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+    if(MACOS_TARGET_ARCH STREQUAL x86_64)
         # macOS x86_64
         set(ONNXRUNTIME_PREFIX "onnxruntime-osx-x86_64-${ONNXRUNTIME_VERSION}")
-    elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL arm64)
+    elseif(MACOS_TARGET_ARCH STREQUAL arm64)
         # MacOS Apple Silicon
         set(ONNXRUNTIME_PREFIX "onnxruntime-osx-arm64-${ONNXRUNTIME_VERSION}")
     else()
