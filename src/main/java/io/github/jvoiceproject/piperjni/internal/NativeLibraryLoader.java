@@ -23,6 +23,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -39,6 +40,9 @@ import java.util.zip.ZipFile;
  */
 public final class NativeLibraryLoader {
     private static final String LIB_NAME = "piper-jni";
+
+    private static final System.Logger LOGGER =
+            System.getLogger(NativeLibraryLoader.class.getName());
 
     private static volatile boolean loaded;
     private static volatile Path espeakNGDir;
@@ -59,6 +63,7 @@ public final class NativeLibraryLoader {
                 if (!loaded) {
                     loadLibraries();
                     espeakNGDir = locateOrExtractESpeakNGData();
+                    LOGGER.log(Level.DEBUG, () -> "eSpeak NG data: " + espeakNGDir);
                     loaded = true;
                 }
             }
@@ -75,9 +80,19 @@ public final class NativeLibraryLoader {
     }
 
     private static void loadLibraries() throws IOException {
+        LOGGER.log(
+                Level.DEBUG,
+                () ->
+                        "Loading native library on os.name="
+                                + System.getProperty("os.name")
+                                + ", os.arch="
+                                + System.getProperty("os.arch")
+                                + ", java.vm.name="
+                                + System.getProperty("java.vm.name"));
         Path libraryPath = locateLibrary();
         loadDependencies(libraryPath.getParent());
         System.load(libraryPath.toAbsolutePath().toString());
+        LOGGER.log(Level.DEBUG, () -> "Loaded native library: " + libraryPath.toAbsolutePath());
         validateVersion(libraryPath);
     }
 
@@ -93,6 +108,7 @@ public final class NativeLibraryLoader {
             throw new LinkageError(
                     "Failed to query piper version from '" + source + "': version is empty");
         }
+        LOGGER.log(Level.DEBUG, () -> "Native piper version: " + version);
     }
 
     static Path locateLibrary() throws IOException {
@@ -101,6 +117,9 @@ public final class NativeLibraryLoader {
             customPath = System.getProperty("io.github.jvoiceproject.piperjni.libdir");
         }
         if (customPath != null && !customPath.isBlank()) {
+            String configuredPath = customPath;
+            LOGGER.log(
+                    Level.DEBUG, () -> "Using configured native library path: " + configuredPath);
             Path p = Path.of(customPath);
             if (Files.isRegularFile(p)) {
                 return p.toAbsolutePath();
@@ -126,6 +145,7 @@ public final class NativeLibraryLoader {
     private static Path extractFromResources() throws IOException {
         Platform platform = Platform.current();
         String resourcePath = platform.resourcePath();
+        LOGGER.log(Level.DEBUG, () -> "Using bundled native library: " + resourcePath);
         if (NativeLibraryLoader.class.getResource(resourcePath) == null) {
             throw new FileNotFoundException(
                     "Bundled native library not found on classpath: "
@@ -167,6 +187,11 @@ public final class NativeLibraryLoader {
             Path depPath = libDir.resolve(depName);
             if (Files.isRegularFile(depPath)) {
                 System.load(depPath.toAbsolutePath().toString());
+                LOGGER.log(Level.DEBUG, () -> "Loaded dependency: " + depPath.toAbsolutePath());
+            } else {
+                LOGGER.log(
+                        Level.TRACE,
+                        () -> "Dependency not present, not loaded: " + depPath.toAbsolutePath());
             }
         }
     }

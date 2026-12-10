@@ -215,7 +215,8 @@ jobs:
           # Use -DforkCount=0 to run tests in the same process as Maven.
           # This avoids the "Abort trap 6" caused by the fork losing library context.
           # Also explicitly set the native library path just in case.
-          COMMON_OPTS="-B -DforkCount=0 -Ddebug.piper.jni=true"
+          # Show piper-jni's debug logs (System.Logger, backed by java.util.logging) in the test output
+          COMMON_OPTS="-B -DforkCount=0 -Djava.util.logging.config.file=src/test/resources/logging.properties"
 
           # On macos-x86-64, the x64 JVM (checked above) runs under Rosetta and loads the x86_64 library
           ./mvnw $COMMON_OPTS test

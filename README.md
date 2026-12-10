@@ -80,6 +80,24 @@ When synthesizing text, the Java API layer produces audio with the following spe
 | **Sample Rate**        | Model-dependent, retrieved via `voice.getSampleRate()` (e.g. `22050`, `16000`, `24000` Hz) |
 | **Endianness**         | Host native in memory; **Little-Endian** when serialized to `.wav` file                    |
 
+### Logging
+
+piper-jni logs through `System.Logger`, so the messages end up in whatever logging framework your application
+uses (`java.util.logging` by default, or e.g. SLF4J or Log4j via their `System.Logger` bridges).
+
+To troubleshoot native library loading, enable `DEBUG` (`FINE` in `java.util.logging`) for the logger
+`io.github.jvoiceproject.piperjni.internal.NativeLibraryLoader`. It then logs the JVM's OS and architecture,
+which native library was loaded from where, and the eSpeak NG data directory; `TRACE` adds the optional dependencies
+that were not found. With `java.util.logging`, for example:
+
+```properties
+handlers=java.util.logging.ConsoleHandler
+java.util.logging.ConsoleHandler.level=ALL
+io.github.jvoiceproject.piperjni.level=FINE
+```
+
+Pass the file with `-Djava.util.logging.config.file=/path/to/logging.properties`.
+
 ## Development
 
 You need to have Java >= 17 and C++ setup.
