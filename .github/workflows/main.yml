@@ -137,6 +137,12 @@ jobs:
           tar -xvf ./macos-aarch64/piper-jni-libs.tar -C ./src/main/resources/native/macos-aarch64/
           tar -xvf ./windows-x86-64/piper-jni-libs.tar -C ./src/main/resources/native/windows-x86-64/
           mv ./espeak-ng-data/*.zip ./src/main/resources/
+      - name: Check exported symbols
+        run: |
+          if ! command -v llvm-nm >/dev/null || ! command -v llvm-objdump >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm
+          fi
+          ./scripts/check_exported_symbols.sh src/main/resources/native
       - name: Bundle resources as tarball
         run: |
           mkdir -p dist
@@ -169,6 +175,11 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.setup-matrix.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
+    env:
+      # Use -DforkCount=0 to run tests in the same process as Maven.
+      # This avoids the "Abort trap 6" caused by the fork losing library context.
+      # The logging configuration shows piper-jni's debug logs (System.Logger, backed by java.util.logging).
+      MAVEN_TEST_OPTS: -B -DforkCount=0 -Djava.util.logging.config.file=src/test/resources/logging.properties
     steps:
       - uses: actions/checkout@v7
       - name: Set up Cache
@@ -210,16 +221,17 @@ jobs:
           mkdir -p src/main/resources
           tar -xvf dist/resources.tar -C ./src/main/resources/
       - name: Run Maven Tests
+        if: runner.os != 'Windows'
         shell: bash
         run: |
-          # Use -DforkCount=0 to run tests in the same process as Maven.
-          # This avoids the "Abort trap 6" caused by the fork losing library context.
-          # Also explicitly set the native library path just in case.
-          # Show piper-jni's debug logs (System.Logger, backed by java.util.logging) in the test output
-          COMMON_OPTS="-B -DforkCount=0 -Djava.util.logging.config.file=src/test/resources/logging.properties"
-
           # On macos-x86-64, the x64 JVM (checked above) runs under Rosetta and loads the x86_64 library
-          ./mvnw $COMMON_OPTS test
+          ./mvnw $MAVEN_TEST_OPTS test
+      # Use the Windows wrapper: on the windows-2025-vs2026 image 20261207.335, the Git bash mvnw fails to
+      # validate the Maven distribution's SHA-256. mvnw.cmd downloads, checks and unpacks it with PowerShell.
+      - name: Run Maven Tests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: mvnw.cmd %MAVEN_TEST_OPTS% test
 
   deploy:
     name: Deploy to Maven Central
