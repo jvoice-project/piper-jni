@@ -50,8 +50,8 @@ public class NativeLibraryLoaderTest {
         String resourceDir = NativeLibraryLoader.getPlatformResourceDirectory();
         assertNotNull(resourceDir);
         assertTrue(
-                resourceDir.startsWith("/native/"),
-                "Resource directory should start with /native/");
+                resourceDir.startsWith("/io/github/jvoiceproject/piperjni/native/"),
+                "Resource directory should start with /io/github/jvoiceproject/piperjni/native/");
 
         String resourcePath = NativeLibraryLoader.getPlatformResourcePath();
         assertNotNull(resourcePath);
@@ -71,7 +71,8 @@ public class NativeLibraryLoaderTest {
 
     @Test
     public void testNoBundledOnnxRuntimeLibrariesInResources() throws Exception {
-        URL nativeDir = NativeLibraryLoader.class.getResource("/native");
+        URL nativeDir =
+                NativeLibraryLoader.class.getResource("/io/github/jvoiceproject/piperjni/native");
         assumeTrue(nativeDir != null, "No native resources on the classpath");
         assumeTrue(
                 "file".equals(nativeDir.getProtocol()),
@@ -224,13 +225,19 @@ public class NativeLibraryLoaderTest {
     @Test
     public void testPlatformDetectSupportedAndUnsupported() {
         var linuxX64 = NativeLibraryLoader.Platform.detect("Linux", "amd64");
-        assertEquals("/native/linux-x86-64/libpiper-jni.so", linuxX64.resourcePath());
+        assertEquals(
+                "/io/github/jvoiceproject/piperjni/native/linux-x86-64/libpiper-jni.so",
+                linuxX64.resourcePath());
 
         var macArm64 = NativeLibraryLoader.Platform.detect("Mac OS X", "aarch64");
-        assertEquals("/native/macos-aarch64/libpiper-jni.dylib", macArm64.resourcePath());
+        assertEquals(
+                "/io/github/jvoiceproject/piperjni/native/macos-aarch64/libpiper-jni.dylib",
+                macArm64.resourcePath());
 
         var winX64 = NativeLibraryLoader.Platform.detect("Windows 11", "x86_64");
-        assertEquals("/native/windows-x86-64/piper-jni.dll", winX64.resourcePath());
+        assertEquals(
+                "/io/github/jvoiceproject/piperjni/native/windows-x86-64/piper-jni.dll",
+                winX64.resourcePath());
 
         assertThrows(
                 UnsupportedOperationException.class,

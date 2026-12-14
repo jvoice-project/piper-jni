@@ -21,7 +21,7 @@ esac
 
 SOURCE_DIR="src/main/native"
 BUILD_DIR="target/native-build"
-TARGET_DIR="src/main/resources/native/macos-$TARGET_ARCH"
+TARGET_DIR="src/main/resources/io/github/jvoiceproject/piperjni/native/macos-$TARGET_ARCH"
 
 if [ ! -f "src/main/native/piper/CMakeLists.txt" ]; then
     echo "Initializing submodules..."

@@ -32,7 +32,7 @@ RUN git submodule update --init
 RUN TARGETARCH=${TARGETARCH} ./build_linux.sh
 
 # Verify hermetic build: no system libstdc++/libgcc_s, no onnxruntime link dependency, glibc <= 2.31
-RUN LIB_SO=$(ls src/main/resources/native/linux-*/libpiper-jni.so) && \
+RUN LIB_SO=$(ls src/main/resources/io/github/jvoiceproject/piperjni/native/linux-*/libpiper-jni.so) && \
     echo "=== ldd $LIB_SO ===" && \
     ldd "$LIB_SO" && \
     if ldd "$LIB_SO" | grep -E "libstdc\+\+|libgcc_s"; then \
@@ -52,9 +52,9 @@ RUN LIB_SO=$(ls src/main/resources/native/linux-*/libpiper-jni.so) && \
     fi
 
 RUN mkdir -p /app/install/lib
-RUN cp src/main/resources/native/linux-*/*.so /app/install/lib/
+RUN cp src/main/resources/io/github/jvoiceproject/piperjni/native/linux-*/*.so /app/install/lib/
 RUN tar -cvf /app/install/piper-jni-libs.tar -C /app/install/lib .
-RUN cp src/main/resources/*.zip /app/install/
+RUN cp src/main/resources/io/github/jvoiceproject/piperjni/espeak-ng-data.zip /app/install/
 
 RUN if [ "$RUN_TEST" = "true" ]; then mvn test -Dtest="PiperJNITest#getPiperVersion"; fi
 

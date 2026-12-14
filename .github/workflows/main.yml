@@ -72,11 +72,11 @@ jobs:
           # runs the just-built x86_64 espeak-ng tool, which uses Rosetta.
           ./scripts/build_macos.sh ${{ matrix.arch }}
           EXPECTED_ARCH=${{ matrix.arch == 'aarch64' && 'arm64' || matrix.arch }}
-          for LIB in src/main/resources/native/${{ matrix.target }}/*.dylib; do
+          for LIB in src/main/resources/io/github/jvoiceproject/piperjni/native/${{ matrix.target }}/*.dylib; do
             echo "Architectures of $LIB: $(lipo -archs "$LIB") (expected: $EXPECTED_ARCH)"
             [ "$(lipo -archs "$LIB")" = "$EXPECTED_ARCH" ]
           done
-          mv src/main/resources/native/${{ matrix.target }}/*.dylib dist/lib
+          mv src/main/resources/io/github/jvoiceproject/piperjni/native/${{ matrix.target }}/*.dylib dist/lib
           tar -cvf dist/piper-jni-libs.tar -C dist/lib .
       # --- Windows Build Logic ---
       - name: Build (Windows)
@@ -88,7 +88,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } # $ErrorActionPreference does not cover native exit codes
           if (!(Test-Path dist)) { mkdir dist }
           if (!(Test-Path dist\lib)) { mkdir dist\lib }
-          move-item src\main\resources\native\${{ matrix.target }}\*.dll .\dist\lib\
+          move-item src\main\resources\io\github\jvoiceproject\piperjni\native\${{ matrix.target }}\*.dll .\dist\lib\
           tar -cvf dist\piper-jni-libs.tar -C dist\lib .
       # --- Upload Artifacts ---
       - name: Upload Library
@@ -126,23 +126,23 @@ jobs:
       - name: Setup resources
         run: |
           mkdir -p \
-            src/main/resources/native/linux-x86-64 \
-            src/main/resources/native/linux-aarch64 \
-            src/main/resources/native/macos-x86-64 \
-            src/main/resources/native/macos-aarch64 \
-            src/main/resources/native/windows-x86-64
-          tar -xvf ./linux-x86-64/piper-jni-libs.tar -C ./src/main/resources/native/linux-x86-64/
-          tar -xvf ./linux-aarch64/piper-jni-libs.tar -C ./src/main/resources/native/linux-aarch64/
-          tar -xvf ./macos-x86-64/piper-jni-libs.tar -C ./src/main/resources/native/macos-x86-64/
-          tar -xvf ./macos-aarch64/piper-jni-libs.tar -C ./src/main/resources/native/macos-aarch64/
-          tar -xvf ./windows-x86-64/piper-jni-libs.tar -C ./src/main/resources/native/windows-x86-64/
-          mv ./espeak-ng-data/*.zip ./src/main/resources/
+            src/main/resources/io/github/jvoiceproject/piperjni/native/linux-x86-64 \
+            src/main/resources/io/github/jvoiceproject/piperjni/native/linux-aarch64 \
+            src/main/resources/io/github/jvoiceproject/piperjni/native/macos-x86-64 \
+            src/main/resources/io/github/jvoiceproject/piperjni/native/macos-aarch64 \
+            src/main/resources/io/github/jvoiceproject/piperjni/native/windows-x86-64
+          tar -xvf ./linux-x86-64/piper-jni-libs.tar -C ./src/main/resources/io/github/jvoiceproject/piperjni/native/linux-x86-64/
+          tar -xvf ./linux-aarch64/piper-jni-libs.tar -C ./src/main/resources/io/github/jvoiceproject/piperjni/native/linux-aarch64/
+          tar -xvf ./macos-x86-64/piper-jni-libs.tar -C ./src/main/resources/io/github/jvoiceproject/piperjni/native/macos-x86-64/
+          tar -xvf ./macos-aarch64/piper-jni-libs.tar -C ./src/main/resources/io/github/jvoiceproject/piperjni/native/macos-aarch64/
+          tar -xvf ./windows-x86-64/piper-jni-libs.tar -C ./src/main/resources/io/github/jvoiceproject/piperjni/native/windows-x86-64/
+          mv ./espeak-ng-data/*.zip ./src/main/resources/io/github/jvoiceproject/piperjni/
       - name: Check exported symbols
         run: |
           if ! command -v llvm-nm >/dev/null || ! command -v llvm-objdump >/dev/null; then
             sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm
           fi
-          ./scripts/check_exported_symbols.sh src/main/resources/native
+          ./scripts/check_exported_symbols.sh src/main/resources/io/github/jvoiceproject/piperjni/native
       - name: Bundle resources as tarball
         run: |
           mkdir -p dist

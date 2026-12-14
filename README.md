@@ -132,7 +132,7 @@ You can build for all supported Linux platforms (`amd64`, `arm64`) using Docker:
 ./scripts/build_linux-all.sh
 ```
 
-This uses `docker buildx` to build the native libraries and places them in `src/main/resources/native`.
+This uses `docker buildx` to build the native libraries and places them in `src/main/resources/io/github/jvoiceproject/piperjni/native`.
 
 ### Native Build (Local)
 
@@ -142,7 +142,7 @@ If you prefer to build locally for your current platform:
 - **macOS:** Run `./scripts/build_macos.sh`
 - **Windows:** Run `.\scripts\build_win.cmd`
 
-These scripts compile the JNI shared library and copy it directly to the corresponding `src/main/resources/native` folder.
+These scripts compile the JNI shared library and copy it directly to the corresponding `src/main/resources/io/github/jvoiceproject/piperjni/native` folder.
 
 ### Java Build
 
