@@ -398,7 +398,7 @@ public final class NativeLibraryLoader {
             return p.toAbsolutePath();
         }
 
-        String zipResource = "/espeak-ng-data.zip";
+        String zipResource = "/io/github/jvoiceproject/piperjni/espeak-ng-data.zip";
         if (NativeLibraryLoader.class.getResource(zipResource) == null) {
             return null;
         }
@@ -540,7 +540,7 @@ public final class NativeLibraryLoader {
         }
 
         String resourceDir() {
-            return "/native/" + os + "-" + arch;
+            return "/io/github/jvoiceproject/piperjni/native/" + os + "-" + arch;
         }
 
         String libraryFileName() {

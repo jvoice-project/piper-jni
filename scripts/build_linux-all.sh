@@ -23,14 +23,14 @@ docker buildx build \
     .
 
 # Ensure resource directories exist
-mkdir -p src/main/resources/native/linux-x86-64 src/main/resources/native/linux-aarch64
+mkdir -p src/main/resources/io/github/jvoiceproject/piperjni/native/linux-x86-64 src/main/resources/io/github/jvoiceproject/piperjni/native/linux-aarch64
 # espeak-ng-data.zip
-mv src/main/resources/tmp/linux_amd64/espeak-ng-data.zip src/main/resources/
+mv src/main/resources/tmp/linux_amd64/espeak-ng-data.zip src/main/resources/io/github/jvoiceproject/piperjni/
 # Binaries
-tar -xvf src/main/resources/tmp/linux_amd64/piper-jni-libs.tar -C src/main/resources/native/linux-x86-64/
-tar -xvf src/main/resources/tmp/linux_arm64/piper-jni-libs.tar -C src/main/resources/native/linux-aarch64/
+tar -xvf src/main/resources/tmp/linux_amd64/piper-jni-libs.tar -C src/main/resources/io/github/jvoiceproject/piperjni/native/linux-x86-64/
+tar -xvf src/main/resources/tmp/linux_arm64/piper-jni-libs.tar -C src/main/resources/io/github/jvoiceproject/piperjni/native/linux-aarch64/
 
 rm -rf src/main/resources/tmp
 
-echo "Build complete. Binaries are located in src/main/resources/native/"
-ls -R src/main/resources/native
+echo "Build complete. Binaries are located in src/main/resources/io/github/jvoiceproject/piperjni/native/"
+ls -R src/main/resources/io/github/jvoiceproject/piperjni/native

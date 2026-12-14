@@ -6,9 +6,9 @@
 # CMake & Java build artefacts
 target/
 # Native build artefacts
-src/main/resources/espeak-ng-data.zip
-src/main/resources/native/linux-*
-src/main/resources/native/macos-*
-src/main/resources/native/windows-*
+src/main/resources/io/github/jvoiceproject/piperjni/espeak-ng-data.zip
+src/main/resources/io/github/jvoiceproject/piperjni/native/linux-*
+src/main/resources/io/github/jvoiceproject/piperjni/native/macos-*
+src/main/resources/io/github/jvoiceproject/piperjni/native/windows-*
 
 .DS_Store
