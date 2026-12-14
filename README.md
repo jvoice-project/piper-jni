@@ -11,8 +11,14 @@ This library aims to support the following platforms:
 * Linux x86_64/arm64 (built with Ubuntu Focal Fossa, GLIBC version 2.31)
 * macOS x86_64/arm64 (built for macOS 14 Sonoma and newer)
 
-The JAR includes the piper-jni native library, which contains the [Piper](https://github.com/OHF-Voice/piper1-gpl) source,
-and the shared libraries it depends on: [espeak-ng](https://github.com/espeak-ng/espeak-ng) and [onxxruntime](https://onnxruntime.ai).
+The JAR includes the piper-jni native library, which statically links [Piper](https://github.com/OHF-Voice/piper1-gpl) and [espeak-ng](https://github.com/espeak-ng/espeak-ng). 
+[ONNX Runtime](https://onnxruntime.ai) is resolved dynamically at runtime from the `com.microsoft.onnxruntime:onnxruntime` Maven dependency.
+
+ONNX Runtime **1.22.0 or newer** is required; piper-jni refuses to load with an older version.
+You may upgrade the `com.microsoft.onnxruntime:onnxruntime` dependency (or replace it with e.g. `onnxruntime_gpu`),
+or point ONNX Runtime to a specific shared library using its own system properties
+`-Donnxruntime.native.onnxruntime.path=/path/to/libonnxruntime.so` (or `-Donnxruntime.native.path=/path/to/dir`);
+piper-jni binds to whichever ONNX Runtime library ONNX Runtime Java has loaded.
 
 ## Usage
 
@@ -87,8 +93,9 @@ uses (`java.util.logging` by default, or e.g. SLF4J or Log4j via their `System.L
 
 To troubleshoot native library loading, enable `DEBUG` (`FINE` in `java.util.logging`) for the logger
 `io.github.jvoiceproject.piperjni.internal.NativeLibraryLoader`. It then logs the JVM's OS and architecture,
-which native library was loaded from where, and the eSpeak NG data directory; `TRACE` adds the optional dependencies
-that were not found. With `java.util.logging`, for example:
+which native library was loaded from where, the ONNX Runtime version it bound to, and the eSpeak NG data directory.
+If the ONNX Runtime Java API cannot be used and piper-jni falls back to an ONNX Runtime loaded by other means,
+it logs a `WARNING`. With `java.util.logging`, for example:
 
 ```properties
 handlers=java.util.logging.ConsoleHandler
@@ -97,6 +104,15 @@ io.github.jvoiceproject.piperjni.level=FINE
 ```
 
 Pass the file with `-Djava.util.logging.config.file=/path/to/logging.properties`.
+
+The native libraries do not log through `System.Logger`:
+
+- **ONNX Runtime** logs to stderr. piper-jni runs its models in the process-wide ONNX Runtime environment,
+  which is created by the ONNX Runtime Java API with the default level `WARNING`. To get more detailed logs, create the
+  environment with a lower level before piper-jni is loaded, for example
+  `OrtEnvironment.getEnvironment(OrtLoggingLevel.ORT_LOGGING_LEVEL_VERBOSE)`. The environment is created only once,
+  so this has no effect after it exists.
+- **eSpeak NG** and **libpiper** have no runtime debug logging.
 
 ## Development
 
